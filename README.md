@@ -81,13 +81,17 @@ estimate CEFR levels.
 
 ## Development
 
-From a repository checkout, install the locked development dependencies and
-run the tests.
+From a repository checkout, use `uv` and Make to install the locked development
+dependencies and run the tests.
 
 ```bash
-uv sync --locked
-uv run pytest tests/
+make sync
+make check
 ```
+
+GitHub Actions tests the installed package on Python 3.11 for pull requests and
+pushes to `main`. It uses Python 3.13 for release tags and manual runs before
+tagging.
 
 Install the notebook dependencies with `uv sync --locked --extra notebooks`.
 Start with the [scoring example](05_use_zix.ipynb), or open it with
