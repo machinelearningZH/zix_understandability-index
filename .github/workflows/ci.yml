@@ -34,6 +34,11 @@ jobs:
       - name: Install locked dependencies and ZIX wheel
         run: uv sync --locked --no-editable
 
+      - name: Check formatting and lint
+        run: |
+          uv run --no-sync ruff format --check .
+          uv run --no-sync ruff check .
+
       - name: Test installed ZIX
         working-directory: ${{ runner.temp }}
         run: uv run --project "$GITHUB_WORKSPACE" --no-sync pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests"

@@ -39,7 +39,7 @@ notebooks = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=9.0.2"]
+dev = ["pytest>=9.0.2", "ruff>=0.15.19"]
 
 [tool.uv]
 required-version = ">=0.13.6"
@@ -53,3 +53,12 @@ build-backend = "uv_build"
 module-root = ""
 source-include = ["tests/test_*.py"]
 source-exclude = [".DS_Store"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+# Keep recorded research notebooks out of bulk formatting.
+extend-exclude = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["B", "E4", "E7", "E9", "F", "I", "UP"]

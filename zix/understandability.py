@@ -1,15 +1,16 @@
-import pandas as pd
-from statistics import mean
 import os
 import re
-import spacy
-from spacy.language import Language
-from pickle import load
 import warnings
 
 # We need importlib.resources to properly set paths
 # for the data files within the installed package.
 from importlib.resources import files
+from pickle import load
+from statistics import mean
+
+import pandas as pd
+import spacy
+from spacy.language import Language
 
 FEATURES = {
     "sentence_length_mean": None,
@@ -35,7 +36,7 @@ vocab_b1 = cefr_vocab[cefr_vocab["level"] == "B1"]["lemma_ch"].values
 # of around ~8k most common German words.
 data_path = package_path.joinpath("data", "word_scores_final_0728.parq")
 word_scores = pd.read_parquet(data_path)
-word_scores = dict(zip(word_scores["lemma"], word_scores["score"]))
+word_scores = dict(zip(word_scores["lemma"], word_scores["score"], strict=False))
 
 # Load the fitted scaler and Ridge regressor model.
 data_path = package_path.joinpath("data", "standard_scaler.pkl")
@@ -99,9 +100,7 @@ def _additional_metrics(doc):
     doc.user_data["common_word_score"] = doc_word_scores / 1000
 
     # Calculate sentence length mean.
-    sentences_clean = [
-        [token.text for token in sent if not token.is_punct] for sent in doc.sents
-    ]
+    sentences_clean = [[token.text for token in sent if not token.is_punct] for sent in doc.sents]
     sentence_lengths = [len(sentence) for sentence in sentences_clean]
     doc.user_data["sentence_length_mean"] = mean(sentence_lengths)
 
@@ -209,12 +208,12 @@ def get_zix(text):
 
     # If text is not a string, raise an error.
     if not isinstance(text, str):
-        warnings.warn("The given value is not of type text. Returning None.")
+        warnings.warn("The given value is not of type text. Returning None.", stacklevel=1)
         return None
 
     # If text is an empty string return None.
     if text == "":
-        warnings.warn("Input is an empty string.")
+        warnings.warn("Input is an empty string.", stacklevel=1)
         return None
 
     # If text is very short, warn the user that the estimation may not be reliable.
@@ -223,15 +222,15 @@ def get_zix(text):
         warnings.warn(
             f"Input text is very short ({word_count} words). "
             "The ZIX is designed for paragraphs of text, not single words or short phrases. "
-            "The understandability estimation will not be reliable."
+            "The understandability estimation will not be reliable.",
+            stacklevel=1,
         )
 
     # Spacys max_length is set to a default of 1,000,000 characters
     # which roughly corresponds to 10 GB RAM.
     if len(text) > 1_000_000:
         raise ValueError(
-            f"Text too long ({len(text)} characters). "
-            f"Maximum is 1,000,000 characters."
+            f"Text too long ({len(text)} characters). Maximum is 1,000,000 characters."
         )
 
     text = _punctuate_lines(text)
@@ -253,7 +252,7 @@ def get_cefr(zix_score):
 
     """
     if zix_score is None:
-        warnings.warn("The given ZIX score to the function is invalid (None).")
+        warnings.warn("The given ZIX score to the function is invalid (None).", stacklevel=1)
         return None
     if zix_score >= 4.0:
         return "A1"

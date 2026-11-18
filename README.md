@@ -82,7 +82,8 @@ estimate CEFR levels.
 ## Development
 
 From a repository checkout, use `uv` 0.13.6 or newer and Make to install the locked
-development dependencies and run the tests.
+development dependencies and run formatting, lint, and test checks. Use
+`make format` to apply Ruff formatting to the Python files.
 
 ```bash
 make sync

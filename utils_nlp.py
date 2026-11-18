@@ -1,11 +1,12 @@
 # These utilities are only used in the notebooks.
 # The functions for the pip installable package are in the respective package folder ("zix").
 
-import pandas as pd
 import re
+
+import pandas as pd
 import spacy
-from spacy.language import Language
 import textdescriptives as td
+from spacy.language import Language
 
 SOURCE_DIR = "zix/data/"
 
@@ -24,7 +25,7 @@ vocab_a2 = cefr_vocab[cefr_vocab["level"] == "A2"]["lemma_ch"].values
 vocab_b1 = cefr_vocab[cefr_vocab["level"] == "B1"]["lemma_ch"].values
 
 word_scores = pd.read_parquet(SOURCE_DIR + "word_scores_final_0728.parq")
-word_scores = dict(zip(word_scores["lemma"], word_scores["score"]))
+word_scores = dict(zip(word_scores["lemma"], word_scores["score"], strict=False))
 
 
 @Language.component("additional_metrics")
