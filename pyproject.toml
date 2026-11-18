@@ -1,16 +1,14 @@
 [project]
 name = "zix"
 version = "0.2.5"
-description = 'Calculate an understandability score for German texts.'
+description = "Estimate the understandability and CEFR level of German texts."
+authors = [
+    { name = "Amt für Statistik und Daten Kanton Zürich - Team Data", email = "datashop@statistik.zh.ch" },
+]
 readme = "README.md"
-requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
-
-authors = [
-  { name = "Amt für Statistik und Daten, Kanton Zürich, Team Data", email = "datashop@statistik.zh.ch" },
-]
-
+requires-python = ">=3.11"
 dependencies = [
   "spacy>=3.8.11",
   "textdescriptives>=2.8.2",
@@ -20,6 +18,10 @@ dependencies = [
   "scikit-learn>=1.9.1",
   "pyarrow>=22.0.0",
 ]
+
+[project.urls]
+Repository = "https://github.com/machinelearningZH/zix_understandability-index"
+Issues = "https://github.com/machinelearningZH/zix_understandability-index/issues"
 
 [project.optional-dependencies]
 notebooks = [
