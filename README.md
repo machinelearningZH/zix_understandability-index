@@ -81,8 +81,8 @@ estimate CEFR levels.
 
 ## Development
 
-From a repository checkout, use `uv` and Make to install the locked development
-dependencies and run the tests.
+From a repository checkout, use `uv` 0.13.6 or newer and Make to install the locked
+development dependencies and run the tests.
 
 ```bash
 make sync

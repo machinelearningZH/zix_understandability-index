@@ -5,6 +5,7 @@ description = 'Calculate an understandability score for German texts.'
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
+license-files = ["LICENSE"]
 
 authors = [
   { name = "Amt für Statistik und Daten, Kanton Zürich, Team Data", email = "datashop@statistik.zh.ch" },
@@ -41,15 +42,14 @@ notebooks = [
 dev = ["pytest>=9.0.2"]
 
 [tool.uv]
+required-version = ">=0.13.6"
 exclude-newer = "7 days"
 
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build>=0.13.0,<0.14"]
+build-backend = "uv_build"
 
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["zix*"]
-
-[tool.setuptools.package-data]
-zix = ["data/*.parq", "data/*.pkl"]
+[tool.uv.build-backend]
+module-root = ""
+source-include = ["tests/test_*.py"]
+source-exclude = [".DS_Store"]
