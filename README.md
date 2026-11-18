@@ -1,7 +1,23 @@
 # Zürcher Verständlichkeitsindex (ZIX)
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
+[![Version 0.2.5](https://img.shields.io/badge/version-0.2.5-green.svg)](pyproject.toml)
+
 ZIX estimates how easy a German text is to understand. Use it to compare a
 draft with a revision or to flag difficult passages for review.
+
+## KlartextZH toolchain
+
+These tools support clearer German-language communication in the Canton of Zürich.
+
+- [klartextzh-rules](https://github.com/machinelearningZH/klartextzh-rules) maintains Zürich language rules and exports prompts.
+- [klartextzh-finetuning](https://github.com/machinelearningZH/klartextzh-finetuning) trains and evaluates models for text simplification.
+- [klartextzh-app](https://github.com/machinelearningZH/klartextzh-app) simplifies, corrects, summarizes, and translates text in the browser.
+- [klartextzh-rules-checker](https://github.com/machinelearningZH/klartextzh-rules-checker) flags passages for review against the language rules.
+- [zix_understandability-index](https://github.com/machinelearningZH/zix_understandability-index) estimates German text readability.
+- [klartextzh-editor](https://github.com/machinelearningZH/klartextzh-editor) combines document editing and AI-assisted rewriting with the rules checker and ZIX.
+- [simply-simplify-language](https://github.com/machinelearningZH/simply-simplify-language) is the earlier Streamlit pilot for rewriting and comparing model outputs.
 
 ## Usage
 
