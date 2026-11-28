@@ -15,9 +15,9 @@ These tools support clearer German-language communication in the Canton of Züri
 - [klartextzh-finetuning](https://github.com/machinelearningZH/klartextzh-finetuning) trains and evaluates models for text simplification.
 - [klartextzh-app](https://github.com/machinelearningZH/klartextzh-app) simplifies, corrects, summarizes, and translates text in the browser.
 - [klartextzh-rules-checker](https://github.com/machinelearningZH/klartextzh-rules-checker) flags passages for review against the language rules.
-- [zix_understandability-index](https://github.com/machinelearningZH/zix_understandability-index) estimates German text readability.
 - [klartextzh-editor](https://github.com/machinelearningZH/klartextzh-editor) combines document editing and AI-assisted rewriting with the rules checker and ZIX.
 - [simply-simplify-language](https://github.com/machinelearningZH/simply-simplify-language) is the earlier Streamlit pilot for rewriting and comparing model outputs.
+- [zix_understandability-index](https://github.com/machinelearningZH/zix_understandability-index) estimates German text readability.
 
 ## Usage
 
@@ -47,14 +47,14 @@ ZIX scores range from −10 to 10. Higher scores indicate easier text. Scores
 of zero or higher map to B1 or easier. Negative scores map to B2 through C2.
 `get_cefr()` maps the unrounded score to an approximate level.
 
-| Approximate level | ZIX score |
-| --- | --- |
-| A1 | 4 and above |
-| A2 | 2 to below 4 |
-| B1 | 0 to below 2 |
-| B2 | −2 to below 0 |
-| C1 | −4 to below −2 |
-| C2 | Below −4 |
+| Approximate level | ZIX score      |
+| ----------------- | -------------- |
+| A1                | 4 and above    |
+| A2                | 2 to below 4   |
+| B1                | 0 to below 2   |
+| B2                | −2 to below 0  |
+| C1                | −4 to below −2 |
+| C2                | Below −4       |
 
 [CEFR](https://www.coe.int/en/web/common-european-framework-reference-languages)
 levels here are estimates. Use ZIX on German paragraphs and validate the score
