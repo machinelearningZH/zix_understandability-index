@@ -17,7 +17,13 @@ __all__ = ["iter_text_features", "punctuate_lines"]
 @Language.component("zix_training_metrics")
 def additional_metrics(doc: Doc) -> Doc:
     """Add vocabulary metrics to doc.user_data."""
-    _add_vocabulary_scores(doc, _vocabulary_token_count(doc))
+    doc_len = _vocabulary_token_count(doc)
+    if doc_len == 0:
+        doc.user_data.update(
+            dict.fromkeys(("vocab_a1", "vocab_a2", "vocab_b1", "common_word_score"))
+        )
+        return doc
+    _add_vocabulary_scores(doc, doc_len)
     return doc
 
 
@@ -27,7 +33,7 @@ nlp_pipeline.add_pipe("textdescriptives/readability")
 nlp_pipeline.add_pipe("zix_training_metrics")
 
 
-def iter_text_features(texts: Iterable[str]) -> Iterator[dict[str, float]]:
+def iter_text_features(texts: Iterable[str]) -> Iterator[dict[str, float | None]]:
     """Yield one row of training features per text, in input order."""
     for doc in nlp_pipeline.pipe(texts):
         (row_metrics,) = td.extractors.extract_dict(

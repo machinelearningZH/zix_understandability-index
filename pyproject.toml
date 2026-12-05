@@ -61,4 +61,12 @@ target-version = "py311"
 extend-exclude = ["*.ipynb"]
 
 [tool.ruff.lint]
-select = ["B", "E4", "E7", "E9", "F", "I", "UP"]
+select = ["ANN", "B", "BLE", "D", "E4", "E7", "E9", "F", "I", "PT", "PTH", "S", "UP"]
+ignore = ["D100", "D104"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D", "S101"]
+"utils_*.py" = ["D"]

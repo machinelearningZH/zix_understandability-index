@@ -1,10 +1,17 @@
 from math import inf, nextafter
+from types import SimpleNamespace
 
 import pytest
 
 from zix import get_cefr, get_zix
 from zix._text import _punctuate_lines
-from zix.understandability import _extract_features
+from zix.understandability import (
+    FEATURES,
+    _additional_metrics,
+    _extract_features,
+    _load_model_artifacts,
+    _load_nlp_pipeline,
+)
 
 
 def test_get_zix_ranks_plain_german_above_administrative_german() -> None:
@@ -18,9 +25,10 @@ def test_get_zix_ranks_plain_german_above_administrative_german() -> None:
     plain_score = get_zix(plain)
     administrative_score = get_zix(administrative)
 
-    assert plain_score is not None
-    assert administrative_score is not None
-    assert -10 < administrative_score < 0 < plain_score < 10
+    assert isinstance(plain_score, float)
+    assert isinstance(administrative_score, float)
+    assert plain_score == pytest.approx(7.8045617290224225)
+    assert administrative_score == pytest.approx(-4.007484504946106)
 
 
 @pytest.mark.parametrize(
@@ -66,6 +74,47 @@ def test_extract_features_measures_sentence_length_and_rix() -> None:
 
     assert features["sentence_length_mean"] == 3.5  # Three and four non-punctuation tokens.
     assert features["rix"] == 0.5  # "Katzen" has six letters and "spielen" has seven.
+
+
+def test_extract_features_rix_keeps_simplified_token_length_rule() -> None:
+    # Simplified ZIX RIX counts any token > 6 chars (including punctuation/apostrophes).
+    features = _extract_features("Das Haus steht .......").iloc[0]
+
+    assert features["rix"] == 1.0
+
+
+def test_additional_metrics_handles_doc_without_sentences() -> None:
+    class _FakeDoc:
+        def __init__(self) -> None:
+            self._tokens = [SimpleNamespace(is_punct=False, like_num=False)]
+            self.sents: list[object] = []
+            self.user_data: dict[str, object] = {}
+
+        def __iter__(self) -> object:
+            return iter(self._tokens)
+
+    result = _additional_metrics(_FakeDoc())
+
+    assert result.user_data == dict.fromkeys(FEATURES)
+
+
+def test_features_order_matches_fitted_scaler() -> None:
+    scaler, _ = _load_model_artifacts()
+
+    assert tuple(scaler.feature_names_in_) == FEATURES
+
+
+def test_missing_spacy_model_raises_clear_runtime_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    _load_nlp_pipeline.cache_clear()
+    monkeypatch.setattr(
+        "zix.understandability.spacy.load",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(OSError("model not found")),
+    )
+    try:
+        with pytest.raises(RuntimeError, match="de_core_news_sm"):
+            _load_nlp_pipeline()
+    finally:
+        _load_nlp_pipeline.cache_clear()
 
 
 def test_extract_features_measures_cumulative_vocabulary_overlap() -> None:

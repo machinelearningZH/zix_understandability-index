@@ -1,22 +1,28 @@
 import re
+from functools import cache
 from importlib.resources import files
 
 import pandas as pd
 from spacy.tokens import Doc
 
-data_dir = files("zix").joinpath("data")
-cefr_vocab = pd.read_parquet(data_dir.joinpath("cefr_vocab.parq"))
 
-# Use the Swiss Standard German spellings from the vocabulary lists.
-vocab_a1 = cefr_vocab[cefr_vocab["level"] == "A1"]["lemma_ch"].values
-vocab_a2 = cefr_vocab[cefr_vocab["level"] == "A2"]["lemma_ch"].values
-vocab_b1 = cefr_vocab[cefr_vocab["level"] == "B1"]["lemma_ch"].values
+@cache
+def _load_vocab_tables() -> tuple[frozenset[str], frozenset[str], frozenset[str], dict[str, float]]:
+    """Load bundled Swiss Standard German CEFR word lists and common-word scores."""
+    data_dir = files("zix").joinpath("data")
+    cefr_vocab = pd.read_parquet(data_dir.joinpath("cefr_vocab.parq"))
 
-word_scores = (
-    pd.read_parquet(data_dir.joinpath("word_scores_final_0728.parq"))
-    .set_index("lemma")["score"]
-    .to_dict()
-)
+    # Use the Swiss Standard German spellings from the vocabulary lists.
+    vocab_a1 = frozenset(cefr_vocab[cefr_vocab["level"] == "A1"]["lemma_ch"])
+    vocab_a2 = frozenset(cefr_vocab[cefr_vocab["level"] == "A2"]["lemma_ch"])
+    vocab_b1 = frozenset(cefr_vocab[cefr_vocab["level"] == "B1"]["lemma_ch"])
+
+    word_scores = (
+        pd.read_parquet(data_dir.joinpath("word_scores_final_0728.parq"))
+        .set_index("lemma")["score"]
+        .to_dict()
+    )
+    return vocab_a1, vocab_a2, vocab_b1, word_scores
 
 
 def _vocabulary_token_count(doc: Doc) -> int:
@@ -25,8 +31,9 @@ def _vocabulary_token_count(doc: Doc) -> int:
 
 def _add_vocabulary_scores(doc: Doc, doc_len: int) -> None:
     """Record cumulative CEFR overlap and the normalized common-word score."""
+    vocab_a1, vocab_a2, vocab_b1, word_scores = _load_vocab_tables()
     a1_count = a2_count = b1_count = 0
-    doc_word_scores = 0
+    doc_word_scores = 0.0
 
     for token in doc:
         lemma = token.lemma_.lower()
