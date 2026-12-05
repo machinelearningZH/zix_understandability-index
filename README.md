@@ -47,7 +47,7 @@ of zero or higher map to B1 or easier. Negative scores map to B2 through C2.
 [CEFR](https://www.coe.int/en/web/common-european-framework-reference-languages)
 levels here are estimates. Use ZIX on German paragraphs and validate the score
 on your own text types. Short phrases are unreliable. The scorer warns at five
-words or fewer, returns `None` when it cannot derive features, and rejects
+words or fewer, returns `None` when the text has no scorable words, and rejects
 inputs over 1,000,000 characters.
 
 ![ZIX score distributions in the training project](_imgs/zix_scores.jpg)
@@ -55,23 +55,24 @@ inputs over 1,000,000 characters.
 
 ## Method
 
-A fitted ridge regression uses mean sentence length, a simplified RIX
-(long tokens per sentence), a common-word score, and vocabulary overlap with
-the Goethe-Institut's A1, A2, and B1 lists. The CEFR vocabularies use Swiss
-Standard German spellings such as `ss` instead of `ß`. The model uses sentence
-structure and vocabulary features. Plain and easy language rules such as
-avoiding passive voice or the subjunctive require separate review.
+ZIX uses a linear model (ridge regression) based on six text measures: average
+sentence length, a simplified RIX score (tokens longer than six characters per
+sentence), a common-word score, and overlap with the Goethe-Institut's A1, A2,
+and B1 word lists. The word lists use Swiss Standard German spellings such as
+`ss` instead of `ß`. Because the model only looks at sentence structure and
+vocabulary, plain-language rules such as avoiding passive voice or complex verb
+forms need separate review.
 
-The training targets are proxies. Synthetic texts use prompted A1–C2 levels.
-Cantonal news is treated as C1, and court decisions are assigned a higher
-difficulty than C2. These assumptions limit how precisely the model can
-estimate CEFR levels.
+The training labels are estimates rather than official ratings. Example texts
+were generated with language models prompted for A1–C2 levels, cantonal news
+was labeled C1, and court decisions were rated harder than C2. Because of these
+assumptions, CEFR levels from ZIX are only rough estimates.
 
 ## Development
 
-From a repository checkout, use `uv` 0.13.6 or newer and Make to install the locked
-development dependencies and run formatting, lint, and test checks. Use
-`make format` to apply Ruff formatting to the Python files.
+From a local clone, use `uv` 0.13.6 or newer and Make to install the locked
+development dependencies and run formatting, style, and test checks. Run
+`make format` to format the Python files with Ruff.
 
 ```bash
 make sync
