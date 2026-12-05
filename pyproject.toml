@@ -1,6 +1,6 @@
 [project]
 name = "zix"
-version = "0.2.5"
+version = "0.3.0"
 description = "Estimate the understandability and CEFR level of German texts."
 authors = [
     { name = "Amt für Statistik und Daten Kanton Zürich - Team Data", email = "datashop@statistik.zh.ch" },

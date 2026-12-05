@@ -2,7 +2,7 @@ publiccodeYmlVersion: 0.5.0
 name: Zürcher Verständlichkeitsindex (ZIX)
 applicationSuite: Accessibility & Language Simplification
 url: https://github.com/machinelearningZH/zix_understandability-index
-releaseDate: 2025-02-01
+releaseDate: 2026-12-05
 platforms:
   - web
   - windows
