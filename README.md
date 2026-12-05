@@ -79,7 +79,7 @@ make check
 ```
 
 GitHub Actions tests the installed package on Python 3.11 for pull requests and
-pushes to `main`. It uses Python 3.13 for release tags and manual runs before
+pushes to `main`. It uses Python 3.15 for release tags and manual runs before
 tagging.
 
 Install the notebook dependencies with `uv sync --locked --extra notebooks`.
