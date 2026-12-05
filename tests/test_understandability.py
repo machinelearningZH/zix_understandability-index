@@ -167,6 +167,10 @@ def test_get_zix():
         get_zix("Wort " * 300_000)
 
 
+def test_get_zix_returns_none_without_vocabulary_tokens():
+    assert get_zix("1 2 3 4 5 6") is None
+
+
 def test_get_cefr():
     # Test None input
     assert get_cefr(None) is None

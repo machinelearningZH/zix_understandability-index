@@ -882,15 +882,6 @@ wheels = [
 ]
 
 [[package]]
-name = "dill"
-version = "0.4.1"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/81/e1/56027a71e31b02ddc53c7d65b01e68edf64dea2932122fe7746a516f75d5/dill-0.4.1.tar.gz", hash = "sha256:423092df4182177d4d8ba8290c8a5b640c66ab35ec7da59ccfa00f6fa3eea5fa", size = 187315, upload-time = "2026-01-19T02:36:56.85Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/1e/77/dc8c558f7593132cf8fefec57c4f60c83b16941c574ac5f619abb3ae7933/dill-0.4.1-py3-none-any.whl", hash = "sha256:1e1ce33e978ae97fcfcff5638477032b801c46c7c65cf717f95fbc2248f79a9d", size = 120019, upload-time = "2026-01-19T02:36:55.663Z" },
-]
-
-[[package]]
 name = "executing"
 version = "2.3.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2482,17 +2473,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/7d/fa/3944b40b07da9ce89
 wheels = [
     { url = "https://files.pythonhosted.org/packages/63/34/ba1c580383c9eada3711951fef0795c80b829a078d72188184bcab9dd527/packaging-26.3-py3-none-any.whl", hash = "sha256:d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c", size = 129956, upload-time = "2026-08-04T18:15:27.159Z" },
 ]
-
-[[package]]
-name = "pandarallel"
-version = "1.6.5"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "dill" },
-    { name = "pandas" },
-    { name = "psutil" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/6e/c5/787365399cc7262e20d1d9f42ba202018c2191e6cd5b1a2a10f9161dae35/pandarallel-1.6.5.tar.gz", hash = "sha256:1c2df98ff6441e8ae13ff428ceebaa7ec42d731f7f972c41ce4fdef1d3adf640", size = 14201, upload-time = "2023-05-02T20:43:15.214Z" }
 
 [[package]]
 name = "pandas"
@@ -4488,7 +4468,6 @@ dependencies = [
     { name = "pyarrow" },
     { name = "scikit-learn" },
     { name = "spacy" },
-    { name = "textdescriptives" },
 ]
 
 [package.optional-dependencies]
@@ -4500,11 +4479,10 @@ notebooks = [
     { name = "lxml" },
     { name = "matplotlib" },
     { name = "openai" },
-    { name = "pandarallel" },
-    { name = "pyarrow" },
     { name = "python-dotenv" },
     { name = "requests" },
     { name = "seaborn" },
+    { name = "textdescriptives" },
     { name = "tqdm" },
 ]
 
@@ -4525,16 +4503,14 @@ requires-dist = [
     { name = "matplotlib", marker = "extra == 'notebooks'", specifier = ">=3.10.8" },
     { name = "numpy", specifier = ">=2.2.6" },
     { name = "openai", marker = "extra == 'notebooks'", specifier = ">=2.14.0" },
-    { name = "pandarallel", marker = "extra == 'notebooks'", specifier = ">=1.6.5" },
     { name = "pandas", specifier = ">=2.3.3" },
     { name = "pyarrow", specifier = ">=22.0.0" },
-    { name = "pyarrow", marker = "extra == 'notebooks'", specifier = ">=22.0.0" },
     { name = "python-dotenv", marker = "extra == 'notebooks'", specifier = ">=1.2.1" },
     { name = "requests", marker = "extra == 'notebooks'", specifier = ">=2.32.5" },
     { name = "scikit-learn", specifier = ">=1.9.1" },
     { name = "seaborn", marker = "extra == 'notebooks'", specifier = ">=0.13.2" },
     { name = "spacy", specifier = ">=3.8.11" },
-    { name = "textdescriptives", specifier = ">=2.8.2" },
+    { name = "textdescriptives", marker = "extra == 'notebooks'", specifier = ">=2.8.2" },
     { name = "tqdm", marker = "extra == 'notebooks'", specifier = ">=4.67.1" },
 ]
 provides-extras = ["notebooks"]

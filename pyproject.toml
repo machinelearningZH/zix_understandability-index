@@ -11,7 +11,6 @@ license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
   "spacy>=3.8.11",
-  "textdescriptives>=2.8.2",
   "de-core-news-sm @ https://github.com/explosion/spacy-models/releases/download/de_core_news_sm-3.8.0/de_core_news_sm-3.8.0-py3-none-any.whl",
   "numpy>=2.2.6",
   "pandas>=2.3.3",
@@ -31,11 +30,10 @@ notebooks = [
   "lxml>=6.0.2",
   "matplotlib>=3.10.8",
   "openai>=2.14.0",
-  "pandarallel>=1.6.5",
-  "pyarrow>=22.0.0",
   "python-dotenv>=1.2.1",
   "requests>=2.32.5",
   "seaborn>=0.13.2",
+  "textdescriptives>=2.8.2",
   "tqdm>=4.67.1",
   "jupyter>=1.1.1",
 ]

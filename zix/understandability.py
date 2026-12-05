@@ -1,9 +1,4 @@
-import os
-import re
 import warnings
-
-# We need importlib.resources to properly set paths
-# for the data files within the installed package.
 from importlib.resources import files
 from pickle import load
 from statistics import mean
@@ -12,38 +7,22 @@ import pandas as pd
 import spacy
 from spacy.language import Language
 
-FEATURES = {
-    "sentence_length_mean": None,
-    "rix": None,
-    "vocab_a1": None,
-    "vocab_a2": None,
-    "vocab_b1": None,
-    "common_word_score": None,
-}
+from ._text import _add_vocabulary_scores, _punctuate_lines, _vocabulary_token_count
 
-# Load the standard vocabularies for A1, A2, and B1 CEFR levels.
-package_path = files("zix")
-data_path = package_path.joinpath("data", "cefr_vocab.parq")
-cefr_vocab = pd.read_parquet(data_path)
-
-# If you want to adapt to High German and the use of `ß` rather than `ss`,
-# change "lemma_ch" to "lemma" in the following lines.
-vocab_a1 = cefr_vocab[cefr_vocab["level"] == "A1"]["lemma_ch"].values
-vocab_a2 = cefr_vocab[cefr_vocab["level"] == "A2"]["lemma_ch"].values
-vocab_b1 = cefr_vocab[cefr_vocab["level"] == "B1"]["lemma_ch"].values
-
-# Load the common word scores. This list contains the lemmas
-# of around ~8k most common German words.
-data_path = package_path.joinpath("data", "word_scores_final_0728.parq")
-word_scores = pd.read_parquet(data_path)
-word_scores = dict(zip(word_scores["lemma"], word_scores["score"], strict=False))
+FEATURES = (
+    "sentence_length_mean",
+    "rix",
+    "vocab_a1",
+    "vocab_a2",
+    "vocab_b1",
+    "common_word_score",
+)
 
 # Load the fitted scaler and Ridge regressor model.
-data_path = package_path.joinpath("data", "standard_scaler.pkl")
-with open(data_path, "rb") as f:
+data_dir = files("zix").joinpath("data")
+with data_dir.joinpath("standard_scaler.pkl").open("rb") as f:
     scaler = load(f)
-data_path = package_path.joinpath("data", "ridge_regressor.pkl")
-with open(data_path, "rb") as f:
+with data_dir.joinpath("ridge_regressor.pkl").open("rb") as f:
     clf = load(f)
 
 
@@ -59,78 +38,31 @@ def _additional_metrics(doc):
 
     """
 
-    # Calculate ratio of words that are in CEFR vocabularies.
-    doc_len = len([token for token in doc if not token.is_punct and not token.like_num])
-
+    doc_len = _vocabulary_token_count(doc)
     if doc_len == 0:
-        for feature in FEATURES:
-            doc.user_data[feature] = None
+        doc.user_data.update(dict.fromkeys(FEATURES))
         return doc
 
-    # Counters for B1, A2, A1 vocabularies.
-    vocab_scores = [0, 0, 0]
-
-    # Counter for common word score.
-    doc_word_scores = 0
-
-    for token in doc:
-        lemma = token.lemma_.lower()
-
-        # A word in vocab A1 is also part of the vocabulary of A2 and B1.
-        if lemma in vocab_a1:
-            vocab_scores[0] += 1  # B1
-            vocab_scores[1] += 1  # A2
-            vocab_scores[2] += 1  # A1
-        elif lemma in vocab_a2:
-            vocab_scores[0] += 1  # B1
-            vocab_scores[1] += 1  # A2
-        elif lemma in vocab_b1:
-            vocab_scores[0] += 1  # B1
-
-        if lemma in word_scores:
-            doc_word_scores += word_scores[lemma]
-
-    # Normalize scores by document length.
-    vocab_scores = list(map(lambda x: x / doc_len, vocab_scores))
-    doc_word_scores = doc_word_scores / doc_len
-
-    doc.user_data["vocab_b1"] = vocab_scores[0]
-    doc.user_data["vocab_a2"] = vocab_scores[1]
-    doc.user_data["vocab_a1"] = vocab_scores[2]
-    doc.user_data["common_word_score"] = doc_word_scores / 1000
+    _add_vocabulary_scores(doc, doc_len)
 
     # Calculate sentence length mean.
-    sentences_clean = [[token.text for token in sent if not token.is_punct] for sent in doc.sents]
-    sentence_lengths = [len(sentence) for sentence in sentences_clean]
+    sentence_lengths = [sum(1 for token in sent if not token.is_punct) for sent in doc.sents]
     doc.user_data["sentence_length_mean"] = mean(sentence_lengths)
 
     # Calculate RIX readability index.
     # Reference: https://github.com/HLasse/TextDescriptives/blob/main/src/textdescriptives/components/readability.py#L146
     # Note: This is a slightly simplified RIX implementation; we don't filter long_words for punctuation or contractions.
-    long_words = len([token for token in doc if len(token) > 6])
-    n_sentences = len(list(doc.sents))
-    rix = long_words / n_sentences
-    doc.user_data["rix"] = rix
+    long_words = sum(1 for token in doc if len(token) > 6)
+    doc.user_data["rix"] = long_words / len(sentence_lengths)
 
     return doc
 
 
-# Make sure that the language model is installed.
 # Loading only the necessary components into the pipeline
 # speeds up the process substantially.
-try:
-    nlp_pipeline = spacy.load(
-        "de_core_news_sm", exclude=["ner", "attribute_ruler", "morphologizer", "tagger"]
-    )
-except OSError:
-    print("Downloading language model...")
-    os.system(
-        "pip install https://github.com/explosion/spacy-models/releases/download/de_core_news_sm-3.8.0/de_core_news_sm-3.8.0-py3-none-any.whl"
-    )
-    nlp_pipeline = spacy.load(
-        "de_core_news_sm", exclude=["ner", "attribute_ruler", "morphologizer", "tagger"]
-    )
-
+nlp_pipeline = spacy.load(
+    "de_core_news_sm", exclude=["ner", "attribute_ruler", "morphologizer", "tagger"]
+)
 nlp_pipeline.add_pipe("additional_metrics")
 
 
@@ -145,38 +77,8 @@ def _extract_features(text):
 
     """
     doc = nlp_pipeline(text)
-    row_features = {}
-    for feature in FEATURES:
-        row_features[feature] = doc.user_data[feature]
+    row_features = {feature: doc.user_data[feature] for feature in FEATURES}
     return pd.DataFrame.from_dict(row_features, orient="index").T
-
-
-def _punctuate_lines(text):
-    """Add a dot to lines that do not end with a dot.
-    Remove bullet points, multiple spaces and line breaks.
-
-    Args:
-        text (str): The text to be fixed.
-
-    Returns:
-        str: The fixed text with proper punctuation.
-    """
-    lines = text.splitlines()
-    lines = [x.strip() for x in lines]
-    lines = [x for x in lines if x != ""]
-    lines_punct = []
-    for line in lines:
-        # Properly punctuate lines.
-        if line[-1] not in [".", "?", "!"]:
-            line = line + "."
-        # Remove bullet points.
-        if line[0] in ["-", "•"]:
-            line = line[1:].strip()
-        # Remove multiple spaces.
-        line = re.sub(r"\s+", " ", line)
-        lines_punct.append(line)
-
-    return " ".join(lines_punct)
 
 
 def _calculate_score(data):
@@ -237,8 +139,7 @@ def get_zix(text):
     features = _extract_features(text)
     if features.isnull().values.any():
         return None
-    score = _calculate_score(features)
-    return score
+    return _calculate_score(features)
 
 
 def get_cefr(zix_score):
